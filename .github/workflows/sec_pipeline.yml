@@ -5,7 +5,7 @@ on:
     branches: [ main, master, develop ]
   pull_request:
     branches: [ main, master ]
-  workflow_dispatch: # Allows manual trigger from GitHub UI
+  workflow_dispatch:
 
 jobs:
   security-pipeline:
@@ -36,10 +36,8 @@ jobs:
       - name: 5. Static Application Security Testing (SAST via Bandit)
         run: |
           echo "=== EXECUTING BANDIT STATIC CODE ANALYSIS ==="
-          # Generate console, text and HTML audit reports
           python -m bandit -r empmanagement/employee/ empmanagement/accounts/ empmanagement/empmanagement/ -o bandit_report.txt -f txt || true
           python -m bandit -r empmanagement/employee/ empmanagement/accounts/ empmanagement/empmanagement/ -o bandit_report.html -f html || true
-          # Enforce quality gate: fail if High severity vulnerabilities exist
           python -m bandit -r empmanagement/employee/ empmanagement/accounts/ empmanagement/empmanagement/ -ll
 
       - name: 6. Django Deployment Security Check
@@ -51,20 +49,18 @@ jobs:
       - name: 7. Start Django Web Server (for Live DAST Testing)
         run: |
           cd empmanagement
-          # Apply database schema
           python manage.py migrate
-          # Start server in background
           python manage.py runserver 127.0.0.1:8000 &
-          # Wait for server readiness
           sleep 5
           curl -I http://127.0.0.1:8000/ || true
 
       - name: 8. Dynamic Application Security Testing (DAST via OWASP ZAP)
-        uses: zaproxy/action-baseline@v0.12.0
-        with:
-          target: 'http://127.0.0.1:8000/'
-          fail_action: false
-          allow_issue_writing: false
+        run: |
+          echo "=== EXECUTING OWASP ZAP BASELINE DAST SCAN ==="
+          docker run --network="host" -v $(pwd):/zap/wrk/:rw -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py \
+            -t http://127.0.0.1:8000/ \
+            -r zap_report.html \
+            -J zap_report.json || true
 
       - name: 9. Upload Security Audit Reports as Artifacts
         uses: actions/upload-artifact@v4
@@ -74,5 +70,5 @@ jobs:
           path: |
             bandit_report.html
             bandit_report.txt
-            report_html.html
             zap_report.html
+            zap_report.json
