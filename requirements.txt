@@ -1,0 +1,10 @@
+Django>=5.2.16
+django-environ>=0.10.0
+argon2-cffi>=21.3.0
+psycopg2-binary>=2.9.3
+pillow>=9.0.0
+djangocms-admin-style>=3.1.1
+
+# Security Testing & DevSecOps Tools
+bandit>=1.7.5
+pip-audit>=2.6.0

@@ -1,8 +1,3 @@
-from pyexpat import model
-from django.db import models
-
-from pickle import TRUE
-from turtle import title
 from django.db import models
 
 
@@ -61,7 +56,7 @@ class Attendance(models.Model):
         return "%s %s" % (self.eId, self.month)
 
 class Notice(models.Model):
-    Id = models.CharField(primary_key=True,max_length=20)
+    noticeID = models.CharField(primary_key=True, max_length=20)
     title = models.CharField(max_length=250)
     description = models.TextField()
     publishDate = models.DateTimeField()
@@ -71,7 +66,7 @@ class Notice(models.Model):
 
 
 class workAssignments(models.Model):
-    Id = models.CharField(max_length=20)
+    assignmentID = models.CharField(max_length=20)
     assignerId = models.ForeignKey(Employee,on_delete=models.CASCADE,related_name="assignerId")
     work = models.TextField()
     assignDate = models.DateTimeField()
@@ -79,7 +74,7 @@ class workAssignments(models.Model):
     taskerId = models.ForeignKey(Employee,on_delete=models.CASCADE,related_name="taskerId") 
 
 class Requests(models.Model):
-    Id = models.CharField(max_length=20)
+    requestID = models.CharField(max_length=20)
     requesterId = models.ForeignKey(Employee,on_delete=models.CASCADE,related_name="requesterId")
     requestMessage = models.TextField()
     requestDate = models.DateTimeField()
